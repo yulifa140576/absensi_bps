@@ -35,6 +35,7 @@ box-shadow:0 18px 40px -18px rgba(10,61,145,.4);transition:transform .2s,box-sha
 .mcard:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .art{height:170px;display:grid;place-items:center;position:relative;overflow:hidden}
 .art.abs{background:linear-gradient(135deg,#0a3d91,#1d6fe8 60%,#22c1dc)}
+.art.dok{background:linear-gradient(135deg,#9a3412,#ea580c 60%,#fbbf24)}
 .art.keu{background:linear-gradient(135deg,#0b3b5c,#0f766e 60%,#34d399)}
 .art:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.1);top:-70px;right:-50px}
 .art:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(245,185,66,.22);bottom:-50px;left:-30px}
@@ -49,9 +50,13 @@ border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:50px;padding:.3r
 .go:hover{color:#fff;filter:brightness(1.1);transform:translateY(-2px)}
 .dash{font-weight:800;font-size:.88rem;border-radius:14px;padding:.6rem 1.1rem;display:inline-flex;gap:.45rem;align-items:center;text-decoration:none;background:#fff;transition:background .15s}
 .abs-dash{color:var(--navy);border:2px solid var(--navy)}.abs-dash:hover{background:#eef3fb;color:var(--navy)}
+.dok-dash{color:#c2410c;border:2px solid #c2410c}.dok-dash:hover{background:#fff1e6;color:#c2410c}
+.mcard.wide{grid-column:1/-1}
+@media(min-width:641px){.mcard.wide{flex-direction:row}.mcard.wide .art{height:auto;min-height:190px;width:42%}}
 .keu-dash{color:#0f766e;border:2px solid #0f766e}.keu-dash:hover{background:#e6f6f3;color:#0f766e}
 .go{align-self:auto;font-weight:800;font-size:.88rem;border-radius:14px;padding:.6rem 1.1rem;color:#fff;display:inline-flex;gap:.45rem;align-items:center}
 .abs-go{background:linear-gradient(135deg,var(--navy),var(--blue))}
+.dok-go{background:linear-gradient(135deg,#9a3412,#ea580c)}
 .keu-go{background:linear-gradient(135deg,#0b3b5c,#0f766e)}
 footer{text-align:center;font-size:.75rem;color:#64748b;padding:1.8rem 0 1.5rem}
 </style>
@@ -120,6 +125,28 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:1.8rem 0 1.5rem}
         <div class="actions">
           <a class="go keu-go" href="keuangan.html"><i class="bi bi-box-arrow-in-right"></i> Buka Laporan Keuangan</a>
           <a class="dash keu-dash" href="keuangan.html#dashboard"><i class="bi bi-bar-chart-fill"></i> Lihat Dashboard</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mcard wide">
+      <div class="art dok">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <rect x="12" y="30" width="96" height="70" rx="14" fill="#fff"/>
+          <path d="M40 30l6-10h28l6 10z" fill="#fde68a"/>
+          <circle cx="60" cy="65" r="24" fill="#ea580c"/>
+          <circle cx="60" cy="65" r="16" fill="#fff"/>
+          <circle cx="60" cy="65" r="9" fill="#9a3412"/>
+          <circle cx="54" cy="60" r="3" fill="#fff" fill-opacity=".8"/>
+          <circle cx="94" cy="44" r="4" fill="#f5b942"/>
+        </svg>
+      </div>
+      <div class="body">
+        <h2>Dokumentasi</h2>
+        <p>Catat kegiatan BPS lengkap dengan foto, lalu lihat kembali foto dan narasinya dalam satu galeri.</p>
+        <div class="actions">
+          <a class="go dok-go" href="dokumentasi.html#isi"><i class="bi bi-pencil-square"></i> Isi Kegiatan</a>
+          <a class="dash dok-dash" href="dokumentasi.html#lihat"><i class="bi bi-images"></i> Lihat Dokumentasi</a>
         </div>
       </div>
     </div>

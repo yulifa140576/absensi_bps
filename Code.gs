@@ -7,6 +7,13 @@
 const SS_ID = '1nE_7ytn89hpCmFbTlS6UO-l7VZuuxA30zQ-sULspETU';
 const SHEET_ABSEN = 'Absensi';
 const SHEET_KEU = 'Keuangan';
+const SHEET_DOK = 'Dokumentasi';
+
+// Folder Google Drive untuk foto dokumentasi.
+// Isi dengan ID folder (bagian akhir URL: drive.google.com/drive/folders/<ID>) bila sudah punya.
+// Jika dikosongkan, folder "Dokumentasi BPS Karya Peduli RW-09" dibuat otomatis di My Drive.
+const DOK_FOLDER_ID = '';
+const DOK_FOLDER_NAME = 'Dokumentasi BPS Karya Peduli RW-09';
 
 // ===== Login Laporan Keuangan (dicek di server, tidak tampil di halaman web) =====
 const LOGIN_USER = 'bpsrw09';
@@ -156,6 +163,72 @@ function keuSheet_() {
   return sh;
 }
 
+// ---------- Dokumentasi ----------
+// Jalankan fungsi ini SEKALI dari editor Apps Script (tombol Run) untuk memberi izin akses Google Drive.
+function otorisasiDrive() { DriveApp.getRootFolder(); Logger.log('Izin Drive OK: ' + dokFolder_().getUrl()); }
+
+function dokFolder_() {
+  if (DOK_FOLDER_ID) return DriveApp.getFolderById(DOK_FOLDER_ID);
+  const props = PropertiesService.getScriptProperties();
+  const saved = props.getProperty('DOK_FOLDER_ID');
+  if (saved) { try { return DriveApp.getFolderById(saved); } catch (e) {} }
+  const it = DriveApp.getFoldersByName(DOK_FOLDER_NAME);
+  const f = it.hasNext() ? it.next() : DriveApp.createFolder(DOK_FOLDER_NAME);
+  props.setProperty('DOK_FOLDER_ID', f.getId());
+  return f;
+}
+
+function dokSheet_() {
+  const ss = SpreadsheetApp.openById(SS_ID);
+  let sh = sheet_(SHEET_DOK);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_DOK);
+    sh.appendRow(['Timestamp', 'Tanggal', 'Kegiatan', 'ID Foto', 'Link Foto']);
+    sh.getRange(1, 1, 1, 5).setFontWeight('bold').setBackground('#c2410c').setFontColor('#fff');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function dokAdd_(d) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.tanggal))) return { ok: false, error: 'Tanggal tidak valid' };
+  const kegiatan = String(d.kegiatan || '').trim().slice(0, 3000);
+  if (!kegiatan) return { ok: false, error: 'Isi kegiatan wajib diisi' };
+  const fotos = Array.isArray(d.fotos) ? d.fotos : [];
+  if (!fotos.length || fotos.length > 8) return { ok: false, error: 'Unggah 1 sampai 8 foto' };
+
+  const folder = dokFolder_();
+  const slug = kegiatan.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30).replace(/^-|-$/g, '') || 'kegiatan';
+  const ids = [], links = [];
+  fotos.forEach((f, i) => {
+    const b64 = String(f.data || '');
+    if (!b64 || b64.length > 6000000) throw new Error('Foto ' + (i + 1) + ' kosong atau terlalu besar');
+    const blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', d.tanggal + '_' + slug + '_' + (i + 1) + '.jpg');
+    const file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    ids.push(file.getId());
+    links.push(file.getUrl());
+  });
+  const p = String(d.tanggal).split('-').map(Number);
+  dokSheet_().appendRow([new Date(), new Date(p[0], p[1] - 1, p[2]), kegiatan, ids.join(','), links.join('\n')]);
+  return { ok: true, saved: ids.length };
+}
+
+function dokList_() {
+  const sh = dokSheet_();
+  const n = sh.getLastRow() - 1;
+  const rows = n > 0 ? sh.getRange(2, 1, n, 5).getValues() : [];
+  const tz = Session.getScriptTimeZone();
+  const data = rows.filter(r => r[1] !== '' && r[2] !== '').map(r => ({
+    tanggal: r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'yyyy-MM-dd') : String(r[1]),
+    kegiatan: String(r[2]),
+    fotos: String(r[3]).split(',').filter(String)
+  }));
+  data.reverse(); // input terbaru dulu
+  data.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  return { ok: true, data: data };
+}
+
 // ---------- Auth ----------
 function authed_(token) {
   return !!token && CacheService.getScriptCache().get('tok_' + token) === '1';
@@ -229,7 +302,7 @@ function keuAdd_(d) {
   return { ok: true, saved: rows.length };
 }
 
-// GET: ?action=init  |  ?action=stats   (absensi, tidak berubah)
+// GET: ?action=init  |  ?action=stats  |  ?action=dok_list   (absensi, tidak berubah)
 function doGet(e) {
   try {
     const action = (e.parameter.action || 'init');
@@ -247,6 +320,7 @@ function doGet(e) {
       }));
       return json_({ ok: true, data: data });
     }
+    if (action === 'dok_list') return json_(dokList_());
     return json_({ ok: false, error: 'Action tidak dikenal' });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -262,6 +336,8 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
 
     if (d.action === 'login') return json_(login_(d));
+
+    if (d.action === 'dok_add') return json_(dokAdd_(d));
 
     // Dashboard keuangan publik (tanpa token)
     if (d.action === 'keu_public') return json_(keuPublic_());
