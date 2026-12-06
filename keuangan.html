@@ -120,6 +120,11 @@ transition:.35s;max-width:90%;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .toast-x.show{transform:translate(-50%,0)}
 footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
 [hidden]{display:none!important}
+.pub .hide-pub,.pub #login{display:none!important}
+.pub-only{display:none}.pub .pub-only{display:flex}
+.btn-back{align-items:center;justify-content:center;gap:.5rem;background:#fff;color:var(--teal);border:2px solid var(--teal);
+border-radius:16px;padding:.8rem;font-weight:800;text-decoration:none;margin-top:1.2rem}
+.btn-back:hover{background:#e6f6f3;color:var(--teal)}
 </style>
 </head>
 <body>
@@ -153,17 +158,17 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
     <div class="wrap">
       <div class="hero-top">
         <a class="back" href="index.html"><i class="bi bi-arrow-left"></i> Beranda</a>
-        <button class="btn-out" id="logout"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+        <button class="btn-out hide-pub" id="logout"><i class="bi bi-box-arrow-right"></i> Keluar</button>
       </div>
       <span class="badge-bps"><i class="bi bi-patch-check-fill"></i> BPS Karya Peduli RW-09</span>
-      <h1>Laporan <span>Keuangan</span></h1>
-      <p>Catat pemasukan dan pengeluaran BPS. Data tersimpan otomatis di Google Spreadsheet (sheet “Keuangan”).</p>
+      <h1 id="hTitle">Laporan <span>Keuangan</span></h1>
+      <p id="hDesc">Catat pemasukan dan pengeluaran BPS. Data tersimpan otomatis di Google Spreadsheet (sheet “Keuangan”).</p>
     </div>
   </header>
 
   <main class="wrap">
     <!-- FORM INPUT -->
-    <section class="card-x">
+    <section class="card-x hide-pub">
       <div class="sec-title"><i class="bi bi-journal-plus"></i> Input Transaksi</div>
       <form id="f" novalidate>
         <div class="mb-3">
@@ -189,7 +194,7 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
     </section>
 
     <!-- DASHBOARD -->
-    <section class="card-x">
+    <section class="card-x" id="dashboard">
       <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
         <div class="sec-title mb-0"><i class="bi bi-bar-chart-fill"></i> Dashboard Keuangan</div>
         <div class="d-flex gap-2">
@@ -213,6 +218,7 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
       <div class="mini-title"><span class="dot" style="background:var(--out)"></span> Pengeluaran per item</div>
       <div class="chart-box mb-4"><canvas id="cOut"></canvas></div>
 
+      <div class="hide-pub">
       <div class="mini-title"><i class="bi bi-table" style="color:var(--teal)"></i> Tabel Keuangan</div>
       <div class="tbl-wrap">
         <table class="tbl" id="tbl">
@@ -225,10 +231,12 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
         </table>
       </div>
       <div class="small text-secondary mt-2">Saldo dihitung berurutan sesuai Spreadsheet: pemasukan menambah, pengeluaran mengurangi.</div>
+      </div>
+      <a class="btn-back pub-only" href="index.html"><i class="bi bi-arrow-left"></i> Kembali ke Beranda</a>
     </section>
 
     <!-- RIWAYAT -->
-    <section class="card-x">
+    <section class="card-x hide-pub">
       <div class="sec-title"><i class="bi bi-clock-history"></i> Riwayat Transaksi</div>
       <div class="tabs" id="tabs">
         <button class="on" data-f="all">Semua</button>
@@ -248,10 +256,11 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
 /* URL Web App yang sama dengan absensi */
-const API = "https://script.google.com/macros/s/AKfycbz9jCoCWyGEA9nKp4ELvMhjldEP6aiVvf83RLthaBTxVyt1p4mtrJmPLmx2a0qHIZf5/exec";
+const API = "https://script.google.com/macros/s/AKfycbw4vS4j5P9nE647Ksea53sHMfXO4Juue-Wm2h1Lou3Ky0DEKMF5rZEeayCyU34tMT1W/exec";
 
 const $ = id => document.getElementById(id);
 const TK = "bps_keu_token";
+const PUB = location.hash === "#dashboard";   // mode dashboard publik (tanpa login)
 let ALL = [], tipe = "", cBulan, cIn, cOut, tabF = "all", shown = 15;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -357,7 +366,7 @@ const sum = a => a.reduce((x,y)=>x+y.jumlah,0);
 
 async function loadData(){
   try{
-    const j=await call("keu_list"); if(!j.ok) throw new Error(j.error);
+    const j=await call(PUB?"keu_public":"keu_list"); if(!j.ok) throw new Error(j.error);
     ALL=j.data; renderMonthSelect(); render();
   }catch(e){ if($("app").hidden===false) toast("Gagal memuat data: "+e.message); }
 }
@@ -457,7 +466,12 @@ $("bulan").onchange=render;
 $("ref").onclick=loadData;
 
 /* ---------- Mulai ---------- */
-if(sessionStorage.getItem(TK)) showApp();
+if(PUB){
+  document.body.classList.add("pub"); document.title="Dashboard Keuangan BPS";
+  $("hTitle").innerHTML="Dashboard <span>Keuangan</span>";
+  $("hDesc").textContent="Ringkasan pemasukan, pengeluaran, dan saldo BPS Karya Peduli RW-09.";
+  $("login").hidden=true; $("app").hidden=false; loadData();
+}else if(sessionStorage.getItem(TK)) showApp();
 </script>
 </body>
 </html>

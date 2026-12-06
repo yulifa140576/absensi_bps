@@ -44,7 +44,13 @@ border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:50px;padding:.3r
 .body{padding:1.3rem 1.4rem 1.5rem;display:flex;flex-direction:column;flex:1}
 .body h2{font-weight:800;font-size:1.3rem;margin:0 0 .35rem}
 .body p{font-size:.88rem;color:#475569;margin:0 0 1.1rem;flex:1}
-.go{align-self:flex-start;font-weight:800;font-size:.88rem;border-radius:14px;padding:.6rem 1.1rem;color:#fff;display:inline-flex;gap:.45rem;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.go{text-decoration:none;transition:transform .15s,filter .15s}
+.go:hover{color:#fff;filter:brightness(1.1);transform:translateY(-2px)}
+.dash{font-weight:800;font-size:.88rem;border-radius:14px;padding:.6rem 1.1rem;display:inline-flex;gap:.45rem;align-items:center;text-decoration:none;background:#fff;transition:background .15s}
+.abs-dash{color:var(--navy);border:2px solid var(--navy)}.abs-dash:hover{background:#eef3fb;color:var(--navy)}
+.keu-dash{color:#0f766e;border:2px solid #0f766e}.keu-dash:hover{background:#e6f6f3;color:#0f766e}
+.go{align-self:auto;font-weight:800;font-size:.88rem;border-radius:14px;padding:.6rem 1.1rem;color:#fff;display:inline-flex;gap:.45rem;align-items:center}
 .abs-go{background:linear-gradient(135deg,var(--navy),var(--blue))}
 .keu-go{background:linear-gradient(135deg,#0b3b5c,#0f766e)}
 footer{text-align:center;font-size:.75rem;color:#64748b;padding:1.8rem 0 1.5rem}
@@ -64,7 +70,7 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:1.8rem 0 1.5rem}
 <main class="wrap">
   <div class="menu">
 
-    <a class="mcard" href="absensi.html" aria-label="Buka Absensi">
+    <div class="mcard">
       <div class="art abs">
         <!-- ikon: papan absensi + centang -->
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -84,11 +90,14 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:1.8rem 0 1.5rem}
       <div class="body">
         <h2>Absensi</h2>
         <p>Catat kehadiran, izin, atau sakit anggota, lalu lihat rekap dan grafiknya langsung di dashboard.</p>
-        <span class="go abs-go"><i class="bi bi-box-arrow-in-right"></i> Buka Absensi</span>
+        <div class="actions">
+          <a class="go abs-go" href="absensi.html"><i class="bi bi-box-arrow-in-right"></i> Buka Absensi</a>
+          <a class="dash abs-dash" href="absensi.html#dashboard"><i class="bi bi-bar-chart-fill"></i> Lihat Dashboard</a>
+        </div>
       </div>
-    </a>
+    </div>
 
-    <a class="mcard" href="keuangan.html" aria-label="Buka Laporan Keuangan">
+    <div class="mcard">
       <div class="art keu">
         <span class="lock"><i class="bi bi-lock-fill"></i> Perlu login</span>
         <!-- ikon: dompet + koin Rp + grafik naik -->
@@ -108,9 +117,12 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:1.8rem 0 1.5rem}
       <div class="body">
         <h2>Laporan Keuangan</h2>
         <p>Input pemasukan dan pengeluaran BPS, serta pantau saldo dan ringkasannya dalam dashboard keuangan.</p>
-        <span class="go keu-go"><i class="bi bi-box-arrow-in-right"></i> Buka Laporan Keuangan</span>
+        <div class="actions">
+          <a class="go keu-go" href="keuangan.html"><i class="bi bi-box-arrow-in-right"></i> Buka Laporan Keuangan</a>
+          <a class="dash keu-dash" href="keuangan.html#dashboard"><i class="bi bi-bar-chart-fill"></i> Lihat Dashboard</a>
+        </div>
       </div>
-    </a>
+    </div>
 
   </div>
   <footer>© <span id="yr"></span> BPS Karya Peduli RW-09</footer>

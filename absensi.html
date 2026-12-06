@@ -56,10 +56,16 @@ transition:.35s;max-width:90%;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .toast-x.show{transform:translate(-50%,0)}
 .back{display:inline-flex;align-items:center;gap:.35rem;color:#fff;text-decoration:none;font-weight:700;font-size:.82rem;opacity:.9;margin-bottom:.9rem}
 .back:hover{color:var(--gold)}
+.dash-only #formSec,.dash-only .hero p{display:none}
+.pub-only{display:none}.dash-only .pub-only{display:flex}
+.btn-back{display:flex;align-items:center;justify-content:center;gap:.5rem;background:#fff;color:var(--navy);border:2px solid var(--navy);
+border-radius:16px;padding:.8rem;font-weight:800;text-decoration:none;margin-bottom:1rem}
+.btn-back:hover{background:#eef3fb;color:var(--navy)}
 footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
 </style>
 </head>
 <body>
+<script>if(location.hash==="#dashboard")document.body.classList.add("dash-only")</script>
 
 <!-- SECTION 1 : HEADLINE & DEFINISI -->
 <header class="hero">
@@ -75,7 +81,7 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
 
 <main class="wrap">
   <!-- SECTION 2 : FORM -->
-  <section class="card-x">
+  <section class="card-x" id="formSec">
     <div class="sec-title"><i class="bi bi-pencil-square"></i> Form Absensi</div>
     <form id="f" novalidate>
       <div class="mb-3">
@@ -109,7 +115,7 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
   </section>
 
   <!-- SECTION 3 : DASHBOARD -->
-  <section class="card-x">
+  <section class="card-x" id="dashboard">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <div class="sec-title mb-0"><i class="bi bi-bar-chart-fill"></i> Dashboard</div>
       <button class="btn-ref" id="ref"><i class="bi bi-arrow-repeat"></i> Segarkan</button>
@@ -125,6 +131,7 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
     <h6 class="fw-bold mb-2">Absensi per Nama</h6>
     <div class="chart-box" id="box2"><canvas id="c2"></canvas></div>
   </section>
+  <a class="btn-back pub-only" href="index.html"><i class="bi bi-arrow-left"></i> Kembali ke Beranda</a>
   <footer>© <span id="yr"></span> Absensi BPS · Premium Edition</footer>
 </main>
 <div class="toast-x" id="toast"></div>
@@ -133,7 +140,7 @@ footer{text-align:center;font-size:.75rem;color:#64748b;padding:.5rem 0 1.5rem}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
 /* ====== GANTI dengan URL Web App hasil deploy Code.gs ====== */
-const API = "https://script.google.com/macros/s/AKfycbz9jCoCWyGEA9nKp4ELvMhjldEP6aiVvf83RLthaBTxVyt1p4mtrJmPLmx2a0qHIZf5/exec"; // contoh: https://script.google.com/macros/s/AKfy.../exec
+const API = "https://script.google.com/macros/s/AKfycbw4vS4j5P9nE647Ksea53sHMfXO4Juue-Wm2h1Lou3Ky0DEKMF5rZEeayCyU34tMT1W/exec"; // contoh: https://script.google.com/macros/s/AKfy.../exec
 /* ========================================================== */
 
 const $ = id => document.getElementById(id);
@@ -218,7 +225,11 @@ $("f").addEventListener("submit",async ev=>{
   b.disabled=false;b.innerHTML='<i class="bi bi-send-fill me-1"></i> Kirim Absensi';
 });
 $("ref").onclick=dash;
-init();dash();
+if(document.body.classList.contains("dash-only")){
+  document.querySelector(".hero h1").innerHTML="Dashboard <span>Absensi</span>";
+  document.title="Dashboard Absensi BPS";
+}else init();
+dash();
 </script>
 </body>
 </html>

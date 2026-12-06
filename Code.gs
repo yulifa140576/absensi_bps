@@ -195,6 +195,20 @@ function keuList_() {
   return { ok: true, data: data };
 }
 
+// Dashboard publik (tanpa login): hanya ringkasan per bulan + nama transaksi.
+// Tanggal persis tidak dikirim; riwayat/tabel rinci tetap hanya untuk yang login.
+function keuPublic_() {
+  const all = keuList_().data;
+  const m = {};
+  all.forEach(x => {
+    const bulan = x.tanggal.slice(0, 7);
+    const k = bulan + '|' + x.transaksi + '|' + x.nama.trim().toLowerCase();
+    if (!m[k]) m[k] = { tanggal: bulan + '-01', transaksi: x.transaksi, nama: x.nama.trim(), jumlah: 0 };
+    m[k].jumlah += x.jumlah;
+  });
+  return { ok: true, data: Object.keys(m).map(k => m[k]) };
+}
+
 function keuAdd_(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.tanggal))) return { ok: false, error: 'Tanggal tidak valid' };
   if (d.transaksi !== 'Pemasukan' && d.transaksi !== 'Pengeluaran') return { ok: false, error: 'Jenis transaksi tidak valid' };
@@ -240,7 +254,7 @@ function doGet(e) {
 }
 
 // POST (Content-Type text/plain agar tidak ada preflight CORS)
-// d.action: 'login' | 'keu_list' | 'keu_add' | (kosong = absensi, seperti sebelumnya)
+// d.action: 'login' | 'keu_public' | 'keu_list' | 'keu_add' | (kosong = absensi, seperti sebelumnya)
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
@@ -248,6 +262,9 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
 
     if (d.action === 'login') return json_(login_(d));
+
+    // Dashboard keuangan publik (tanpa token)
+    if (d.action === 'keu_public') return json_(keuPublic_());
 
     if (d.action === 'keu_list' || d.action === 'keu_add') {
       if (!authed_(d.token)) return json_({ ok: false, auth: false, error: 'Sesi berakhir, silakan login lagi' });
